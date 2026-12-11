@@ -1,0 +1,1668 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NutriRuleta 3º ESO - Alimentación y Nutrición</title>
+  <style>
+    :root {
+      --bg-grad: radial-gradient(circle at top left, #f0fdf4, #e0f2fe 50%, #fefce8 100%);
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --emerald: #10b981;
+      --emerald-dark: #059669;
+      --emerald-bg: #ecfdf5;
+      --blue: #3b82f6;
+      --blue-bg: #eff6ff;
+      --amber: #f59e0b;
+      --amber-bg: #fffbeb;
+      --rose: #ef4444;
+      --rose-bg: #fef2f2;
+      --indigo: #4f46e5;
+      --indigo-bg: #eef2ff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg-grad);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.4;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    /* Barra superior */
+    header {
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #10b981, #0d9488);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      box-shadow: 0 4px 10px rgba(16, 185, 129, 0.3);
+    }
+
+    .brand h1 {
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand h1 span {
+      color: var(--emerald-dark);
+    }
+
+    .brand p {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mode-switch {
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 12px;
+      display: flex;
+      gap: 4px;
+    }
+
+    .mode-btn {
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      transition: all 0.2s;
+    }
+
+    .mode-btn.active {
+      background: #ffffff;
+      color: var(--emerald-dark);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    .mode-btn.active-blue {
+      background: #ffffff;
+      color: #1d4ed8;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    .btn-tool {
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: #f1f5f9;
+      color: var(--text-main);
+      transition: background 0.2s;
+    }
+
+    .btn-tool:hover {
+      background: #e2e8f0;
+    }
+
+    .btn-indigo {
+      background: var(--indigo-bg);
+      color: var(--indigo);
+    }
+
+    .btn-indigo:hover {
+      background: #e0e7ff;
+    }
+
+    .btn-dark {
+      background: #1e293b;
+      color: #ffffff;
+    }
+
+    .btn-dark:hover {
+      background: #0f172a;
+    }
+
+    /* Layout Principal */
+    main {
+      flex: 1;
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 24px 16px;
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 32px;
+      align-items: center;
+    }
+
+    @media (max-width: 900px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Sección Ruleta */
+    .wheel-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .wheel-wrapper {
+      position: relative;
+      width: 440px;
+      height: 440px;
+      max-width: 88vw;
+      max-height: 88vw;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #wheelCanvas {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      box-shadow: 0 20px 45px -10px rgba(15, 23, 42, 0.25), 0 0 0 10px #ffffff, 0 0 0 14px #cbd5e1;
+      display: block;
+    }
+
+    .pointer {
+      position: absolute;
+      top: -22px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.25));
+      transform-origin: top center;
+    }
+
+    .pointer-bounce {
+      animation: pointerTick 0.12s ease-out;
+    }
+
+    @keyframes pointerTick {
+      0% { transform: translateX(-50%) rotate(0deg); }
+      50% { transform: translateX(-50%) rotate(-18deg); }
+      100% { transform: translateX(-50%) rotate(0deg); }
+    }
+
+    .spin-btn {
+      position: absolute;
+      width: 104px;
+      height: 104px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #1e293b, #020617);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: 0.05em;
+      border: 4px solid #ffffff;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.35);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+      transition: transform 0.15s, opacity 0.2s;
+    }
+
+    .spin-btn:hover:not(:disabled) {
+      transform: scale(1.06);
+    }
+
+    .spin-btn:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+
+    .spin-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .spin-btn small {
+      font-size: 0.62rem;
+      color: #34d399;
+      text-transform: uppercase;
+      margin-top: 2px;
+      font-weight: 700;
+    }
+
+    .status-hint {
+      margin-top: 24px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #475569;
+      background: rgba(255, 255, 255, 0.85);
+      padding: 8px 18px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+
+    /* Columna Derecha */
+    .side-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 20px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #94a3b8;
+    }
+
+    .reset-link {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--rose);
+    }
+
+    .reset-link:hover {
+      text-decoration: underline;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      text-align: center;
+    }
+
+    .stat-box {
+      padding: 12px 8px;
+      border-radius: 14px;
+    }
+
+    .stat-emerald { background: var(--emerald-bg); border: 1px solid #a7f3d0; color: var(--emerald-dark); }
+    .stat-amber { background: var(--amber-bg); border: 1px solid #fde68a; color: #d97706; }
+    .stat-rose { background: var(--rose-bg); border: 1px solid #fecaca; color: #dc2626; }
+
+    .stat-val {
+      font-size: 1.5rem;
+      font-weight: 800;
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .progress-footer {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid #f1f5f9;
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .badge-gray {
+      background: #f1f5f9;
+      color: #334155;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    /* Equipos */
+    .teams-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .team-card {
+      position: relative;
+      padding: 14px;
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      background: var(--surface-soft);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .team-card.active-1 {
+      border-color: var(--emerald);
+      background: var(--emerald-bg);
+    }
+
+    .team-card.active-2 {
+      border-color: var(--blue);
+      background: var(--blue-bg);
+    }
+
+    .turn-badge {
+      position: absolute;
+      top: -10px;
+      right: 10px;
+      color: white;
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .team-name-input {
+      background: transparent;
+      border: none;
+      border-bottom: 1px dashed #cbd5e1;
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--text-main);
+      width: 100%;
+      padding-bottom: 2px;
+    }
+
+    .team-name-input:focus {
+      outline: none;
+      border-bottom-color: var(--emerald);
+    }
+
+    .team-score {
+      font-size: 1.8rem;
+      font-weight: 800;
+      margin-top: 4px;
+    }
+
+    /* Leyenda de categorías */
+    .legend-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    @media (max-width: 500px) {
+      .legend-grid { grid-template-columns: 1fr; }
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--surface-soft);
+      border: 1px solid #f1f5f9;
+      font-size: 0.78rem;
+    }
+
+    .legend-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* Chuleta */
+    .tip-box {
+      background: linear-gradient(135deg, #0d9488, #059669);
+      color: white;
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .tip-box h3 {
+      font-size: 0.88rem;
+      font-weight: 800;
+    }
+
+    .tip-box p {
+      font-size: 0.78rem;
+      opacity: 0.95;
+      margin-top: 4px;
+    }
+
+    /* Modales */
+    .hidden {
+      display: none !important;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(4px);
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-card {
+      background: white;
+      border-radius: 24px;
+      max-width: 560px;
+      width: 100%;
+      overflow: hidden;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+      animation: popIn 0.25s ease-out;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.94) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-header {
+      padding: 16px 22px;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .modal-body {
+      padding: 22px;
+    }
+
+    .question-text {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 18px;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      background: white;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-main);
+      transition: all 0.15s;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: #94a3b8;
+      background: var(--surface-soft);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-btn.correct {
+      border-color: var(--emerald);
+      background: var(--emerald-bg);
+      color: #065f46;
+    }
+
+    .option-btn.wrong {
+      border-color: var(--rose);
+      background: var(--rose-bg);
+      color: #991b1b;
+    }
+
+    .option-letter {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      color: #334155;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .feedback-box {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 14px;
+      font-size: 0.86rem;
+    }
+
+    .feedback-ok {
+      background: var(--emerald-bg);
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+    }
+
+    .feedback-err {
+      background: var(--rose-bg);
+      border: 1px solid #fecaca;
+      color: #991b1b;
+    }
+
+    .modal-footer {
+      margin-top: 18px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .btn-primary {
+      background: #0f172a;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+
+    .btn-primary:hover {
+      background: #1e293b;
+    }
+
+    /* Editor */
+    .editor-scroll {
+      max-height: 70vh;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .form-box {
+      background: var(--surface-soft);
+      padding: 16px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      font-size: 0.85rem;
+      background: white;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Barra Superior -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">🥗</div>
+        <div>
+          <h1>NutriRuleta <span>3º ESO</span></h1>
+          <p>Biología y Geología · Alimentación, Nutrición y Salud</p>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="mode-switch">
+          <button id="btnModeSolo" class="mode-btn active" onclick="setGameMode('solo')">👤 Individual</button>
+          <button id="btnModeTeams" class="mode-btn" onclick="setGameMode('teams')">👥 Equipos</button>
+        </div>
+
+        <button id="btnSound" class="btn-tool" onclick="toggleSound()" title="Sonido">🔊</button>
+        <button class="btn-tool btn-indigo" onclick="openEditorModal()">⚙️ Personalizar</button>
+        <button class="btn-tool btn-dark" onclick="downloadCleanHTML()">💾 Guardar HTML</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenido Principal -->
+  <main>
+    <!-- Ruleta -->
+    <section class="wheel-section">
+      <div class="wheel-wrapper">
+        <div id="wheelPointer" class="pointer">
+          <svg width="42" height="50" viewBox="0 0 42 50" fill="none">
+            <path d="M21 48L4 14C1.5 9 5.1 3 10.7 3H31.3C36.9 3 40.5 9 38 14L21 48Z" fill="#ef4444" stroke="#ffffff" stroke-width="3"/>
+            <circle cx="21" cy="14" r="5" fill="#ffffff"/>
+          </svg>
+        </div>
+
+        <canvas id="wheelCanvas" width="500" height="500"></canvas>
+
+        <button id="spinBtn" class="spin-btn" onclick="spinWheel()">
+          <span>GIRAR</span>
+          <small>¡Suerte!</small>
+        </button>
+      </div>
+
+      <div id="statusHint" class="status-hint">
+        Pulsa <strong style="color:#059669">GIRAR</strong> o la barra espaciadora para elegir un bloque temático.
+      </div>
+    </section>
+
+    <!-- Panel Derecho -->
+    <section class="side-panel">
+      
+      <!-- Marcador Individual -->
+      <div id="panelSolo" class="card">
+        <div class="card-header">
+          <span class="card-title">Marcador Individual</span>
+          <button class="reset-link" onclick="resetGame()">Reiniciar partida</button>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-box stat-emerald">
+            <div class="stat-val" id="soloScore">0</div>
+            <div class="stat-label">Puntos</div>
+          </div>
+          <div class="stat-box stat-amber">
+            <div class="stat-val" id="soloStreak">0 🔥</div>
+            <div class="stat-label">Racha</div>
+          </div>
+          <div class="stat-box stat-rose">
+            <div class="stat-val" id="soloLives">❤️❤️❤️</div>
+            <div class="stat-label">Vidas</div>
+          </div>
+        </div>
+        <div class="progress-footer">
+          <span>Preguntas: <strong id="questionsCount" style="color:#0f172a">0 / 30</strong></span>
+          <span id="accuracyBadge" class="badge-gray">Acierto: 0%</span>
+        </div>
+      </div>
+
+      <!-- Marcador Equipos -->
+      <div id="panelTeams" class="card hidden">
+        <div class="card-header">
+          <span class="card-title">Competición por Equipos</span>
+          <button class="reset-link" onclick="resetGame()">Reiniciar</button>
+        </div>
+        <div class="teams-grid">
+          <div id="team1Card" class="team-card active-1" onclick="setActiveTeam(1)">
+            <span id="team1Badge" class="turn-badge" style="background:#059669">Turno</span>
+            <input id="team1Name" class="team-name-input" type="text" value="Equipo Glúcidos" onclick="event.stopPropagation()" />
+            <div id="team1Score" class="team-score" style="color:#059669">0</div>
+          </div>
+          <div id="team2Card" class="team-card" onclick="setActiveTeam(2)">
+            <span id="team2Badge" class="turn-badge hidden" style="background:#2563eb">Turno</span>
+            <input id="team2Name" class="team-name-input" type="text" value="Equipo Proteínas" onclick="event.stopPropagation()" />
+            <div id="team2Score" class="team-score" style="color:#2563eb">0</div>
+          </div>
+        </div>
+        <p style="font-size:0.72rem; color:#64748b; text-align:center; margin-top:10px;">
+          Haz clic sobre un equipo para cambiar el turno manualmente o edita su nombre.
+        </p>
+      </div>
+
+      <!-- Bloques del Temario -->
+      <div class="card">
+        <div class="card-header" style="margin-bottom:10px">
+          <span class="card-title">Bloques del Temario (3º ESO)</span>
+        </div>
+        <div id="categoryLegend" class="legend-grid"></div>
+      </div>
+
+      <!-- Recordatorio -->
+      <div class="tip-box">
+        <span style="font-size:1.6rem">💡</span>
+        <div>
+          <h3>Clave de examen (3º ESO):</h3>
+          <p>
+            <strong>Alimentación</strong> es un acto voluntario y consciente (elegir e ingerir alimentos).
+            <strong>Nutrición</strong> es involuntaria e inconsciente (digestión, absorción y metabolismo celular).
+          </p>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- Modal de Pregunta -->
+  <div id="questionModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div id="modalHeader" class="modal-header">
+        <div class="modal-header-left">
+          <span id="modalIcon" style="font-size:1.7rem">🧬</span>
+          <div>
+            <small style="font-size:0.68rem; text-transform:uppercase; font-weight:800; opacity:0.9">Bloque Temático</small>
+            <h3 id="modalCategoryTitle" style="font-size:1.05rem; font-weight:800">Biomoléculas</h3>
+          </div>
+        </div>
+        <span id="modalPointsBadge" style="background:rgba(255,255,255,0.22); padding:4px 10px; border-radius:999px; font-size:0.75rem; font-weight:800">+100 pts</span>
+      </div>
+
+      <div class="modal-body">
+        <p id="modalQuestionText" class="question-text"></p>
+        <div id="modalOptions" class="options-list"></div>
+
+        <div id="modalFeedback" class="feedback-box hidden">
+          <div id="feedbackTitle" style="font-weight:800; margin-bottom:4px"></div>
+          <p id="feedbackExplanation"></p>
+        </div>
+
+        <div class="modal-footer">
+          <button id="modalContinueBtn" class="btn-primary hidden" onclick="closeQuestionModal()">Continuar jugando →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Fin de Partida -->
+  <div id="endModal" class="modal-backdrop hidden">
+    <div class="modal-card" style="max-width:420px; text-align:center; padding:28px">
+      <div id="endEmoji" style="font-size:3.5rem; margin-bottom:8px">🏆</div>
+      <h2 id="endTitle" style="font-size:1.4rem; font-weight:800">¡Partida Finalizada!</h2>
+      <p id="endSubtitle" style="font-size:0.88rem; color:#64748b; margin:8px 0 18px"></p>
+      <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:16px; padding:14px; margin-bottom:20px">
+        <small style="font-size:0.7rem; text-transform:uppercase; font-weight:800; color:#94a3b8">Resultado Final</small>
+        <div id="endFinalScore" style="font-size:2rem; font-weight:800; color:#059669; margin-top:2px">0 pts</div>
+      </div>
+      <button class="btn-primary" style="width:100%; background:#059669; padding:12px" onclick="resetGame(); document.getElementById('endModal').classList.add('hidden')">
+        Jugar otra vez
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal Personalizar -->
+  <div id="editorModal" class="modal-backdrop hidden">
+    <div class="modal-card" style="max-width:620px">
+      <div class="modal-header" style="background:#0f172a">
+        <h3 style="font-size:1rem; font-weight:800">⚙️ Personalizar Ruleta y Preguntas (3º ESO)</h3>
+        <button onclick="closeEditorModal()" style="color:#94a3b8; font-size:1.2rem; font-weight:800">✕</button>
+      </div>
+
+      <div class="editor-scroll">
+        <div class="form-box">
+          <h4 style="font-size:0.88rem; font-weight:800">➕ Añadir nueva pregunta</h4>
+          <div class="form-row">
+            <select id="newQCategory" class="input-field"></select>
+            <select id="newQCorrect" class="input-field">
+              <option value="0">Correcta: Opción A</option>
+              <option value="1">Correcta: Opción B</option>
+              <option value="2">Correcta: Opción C</option>
+              <option value="3">Correcta: Opción D</option>
+            </select>
+          </div>
+          <input id="newQText" class="input-field" type="text" placeholder="Enunciado de la pregunta..." />
+          <div class="form-row">
+            <input id="newQOpt0" class="input-field" type="text" placeholder="Opción A" />
+            <input id="newQOpt1" class="input-field" type="text" placeholder="Opción B" />
+            <input id="newQOpt2" class="input-field" type="text" placeholder="Opción C" />
+            <input id="newQOpt3" class="input-field" type="text" placeholder="Opción D" />
+          </div>
+          <input id="newQExp" class="input-field" type="text" placeholder="Explicación didáctica tras responder..." />
+          <button class="btn-primary" style="background:#059669; align-self:flex-start" onclick="addCustomQuestion()">
+            Guardar pregunta
+          </button>
+        </div>
+
+        <div>
+          <h4 style="font-size:0.88rem; font-weight:800; margin-bottom:8px">🎨 Colores y nombres de los sectores</h4>
+          <div id="sectorsEditorList" style="display:flex; flex-direction:column; gap:8px"></div>
+        </div>
+      </div>
+
+      <div style="padding:12px 20px; background:#f8fafc; border-top:1px solid #e2e8f0; display:flex; justify-content:flex-end">
+        <button class="btn-primary" onclick="closeEditorModal()">Listo</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. TEMARIO DE BIOLOGÍA Y GEOLOGÍA 3º ESO (ALIMENTACIÓN Y NUTRICIÓN)
+    // =========================================================================
+    const categories = [
+      { id: 0, name: "Biomoléculas", shortName: "Nutrientes", icon: "🧬", color: "#10b981" },
+      { id: 1, name: "Rueda Alimentos", shortName: "Alimentos", icon: "🍎", color: "#f59e0b" },
+      { id: 2, name: "Dieta Equilibrada", shortName: "Dieta Sana", icon: "🥗", color: "#3b82f6" },
+      { id: 3, name: "Digestión y Energía", shortName: "Metabolismo", icon: "⚡", color: "#8b5cf6" },
+      { id: 4, name: "Etiquetado y Aditivos", shortName: "Etiquetas", icon: "🏷️", color: "#ec4899" },
+      { id: 5, name: "Salud y Trastornos", shortName: "Salud", icon: "🩺", color: "#ef4444" }
+    ];
+
+    let questionBank = [
+      // Categoría 0: Biomoléculas
+      {
+        cat: 0,
+        q: "¿Qué diferencia fundamental existe entre alimentación y nutrición?",
+        options: [
+          "La alimentación es involuntaria y la nutrición es consciente",
+          "La alimentación es un acto voluntario y consciente; la nutrición es involuntaria e inconsciente",
+          "Son exactamente sinónimos en Biología",
+          "La nutrición solo ocurre en el estómago y la alimentación en la boca"
+        ],
+        correct: 1,
+        exp: "Alimentarse consiste en elegir e ingerir alimentos (voluntario). Nutrirse es el conjunto de procesos fisiológicos (digestión, absorción, metabolismo) por los que las células obtienen materia y energía."
+      },
+      {
+        cat: 0,
+        q: "¿Cuál de los siguientes nutrientes tiene función principalmente plástica o estructural (formar tejidos)?",
+        options: ["Glúcidos simples", "Proteínas", "Vitaminas", "Fibra vegetal"],
+        correct: 1,
+        exp: "Las proteínas (formadas por aminoácidos) constituyen el material de construcción de células, músculos, enzimas y anticuerpos."
+      },
+      {
+        cat: 0,
+        q: "¿Cuántas kilocalorías (kcal) aporta aproximadamente 1 gramo de lípidos (grasas)?",
+        options: ["4 kcal", "9 kcal", "2 kcal", "15 kcal"],
+        correct: 1,
+        exp: "Los lípidos son la reserva energética más concentrada: aportan 9 kcal/g, frente a las 4 kcal/g de glúcidos y proteínas."
+      },
+      {
+        cat: 0,
+        q: "¿Qué biomolécula inorgánica es el componente más abundante del cuerpo humano (60-70%) y actúa como disolvente y termorregulador?",
+        options: ["Sales minerales", "Agua", "Glucógeno", "Colesterol"],
+        correct: 1,
+        exp: "El agua es un nutriente inorgánico vital: transporta sustancias, permite las reacciones metabólicas y regula la temperatura mediante el sudor."
+      },
+      {
+        cat: 0,
+        q: "Las vitaminas y las sales minerales se consideran nutrientes con función principalmente...",
+        options: ["Energética inmediata", "Reguladora", "De reserva térmica", "Exclusivamente estructural"],
+        correct: 1,
+        exp: "Aunque algunas sales como el calcio forman huesos (función plástica), vitaminas y minerales actúan sobre todo como reguladores de las reacciones químicas del organismo."
+      },
+
+      // Categoría 1: Rueda de los Alimentos
+      {
+        cat: 1,
+        q: "En la Rueda de los Alimentos, ¿qué nutrientes predominan en los grupos I y II (cereales, patatas, azúcar, aceites y mantequilla)?",
+        options: ["Proteínas", "Glúcidos y lípidos (función energética)", "Vitaminas y minerales", "Fibra insoluble"],
+        correct: 1,
+        exp: "Los grupos I (cereales, pasta, pan, patatas) y II (aceites, grasas) tienen función predominantemente energética."
+      },
+      {
+        cat: 1,
+        q: "¿A qué grupo funcional de la Rueda de los Alimentos pertenecen las carnes, pescados, huevos, legumbres y frutos secos?",
+        options: ["Alimentos energéticos", "Alimentos plásticos o formadores", "Alimentos exclusivamente reguladores", "Alimentos ultraprocesados"],
+        correct: 1,
+        exp: "Son alimentos ricos en proteínas (grupos III y IV), fundamentales para construir y reparar estructuras corporales."
+      },
+      {
+        cat: 1,
+        q: "¿Por qué las legumbres (lentejas, garbanzos, alubias) son tan completas nutricionalmente?",
+        options: [
+          "Porque solo contienen agua y vitaminas",
+          "Porque aportan proteínas vegetales, hidratos de carbono complejos, fibra y minerales",
+          "Porque tienen mucha vitamina B12",
+          "Porque no aportan calorías"
+        ],
+        correct: 1,
+        exp: "Las legumbres combinan un alto contenido proteico (20-25%) con glúcidos de absorción lenta, fibra y hierro."
+      },
+      {
+        cat: 1,
+        q: "¿Qué grupo de alimentos aporta principalmente vitaminas, sales minerales y fibra dietética?",
+        options: ["Embutidos y bollería", "Hortalizas, verduras y frutas frescas", "Aceites refinados", "Lácteos enteros"],
+        correct: 1,
+        exp: "Las frutas y hortalizas (grupos V y VI) son alimentos reguladores imprescindibles para el buen funcionamiento celular y el tránsito intestinal."
+      },
+      {
+        cat: 1,
+        q: "¿Qué tipo de ácidos grasos predominan en el aceite de oliva virgen extra y el pescado azul?",
+        options: ["Ácidos grasos saturados", "Ácidos grasos insaturados (cardiosaludables)", "Grasas trans industriales", "Glúcidos complejos"],
+        correct: 1,
+        exp: "El aceite de oliva es rico en ácido oleico (monoinsaturado) y el pescado azul en omega-3 (poliinsaturados), que protegen el sistema cardiovascular."
+      },
+
+      // Categoría 2: Dieta Equilibrada
+      {
+        cat: 2,
+        q: "Según las recomendaciones nutricionales, ¿qué porcentaje aproximado de la energía diaria debe proceder de los glúcidos?",
+        options: ["10% - 15%", "50% - 55%", "30% - 35%", "80% - 90%"],
+        correct: 1,
+        exp: "En una dieta equilibrada: 50-55% de glúcidos (preferiblemente complejos), 30-35% de lípidos (insaturados) y 12-15% de proteínas."
+      },
+      {
+        cat: 2,
+        q: "¿Cuál de estas características define mejor a la Dieta Mediterránea?",
+        options: [
+          "Alto consumo de carnes rojas y mantequilla",
+          "Uso de aceite de oliva como grasa principal, abundancia de frutas, verduras, legumbres, cereales integrales y pescado",
+          "Eliminación total de los hidratos de carbono",
+          "Consumo diario de refrescos azucarados"
+        ],
+        correct: 1,
+        exp: "La Dieta Mediterránea destaca por alimentos frescos, locales, aceite de oliva virgen extra y bajo consumo de carnes rojas."
+      },
+      {
+        cat: 2,
+        q: "¿Por qué es importante consumir fibra vegetal (celulosa) aunque el ser humano no pueda digerirla?",
+        options: [
+          "Porque aporta mucha energía rápida",
+          "Porque favorece el tránsito intestinal, previene el estreñimiento y regula la absorción de glucosa y colesterol",
+          "Porque sustituye a las proteínas",
+          "Porque se transforma en vitamina D"
+        ],
+        correct: 1,
+        exp: "La fibra aumenta el volumen de las heces, estimula el peristaltismo intestinal y alimenta a nuestra microbiota beneficiosa."
+      },
+      {
+        cat: 2,
+        q: "¿Qué significa que una dieta sea 'equilibrada'?",
+        options: [
+          "Comer exactamente el mismo peso de cada alimento",
+          "Que aporta la energía y todos los nutrientes necesarios en las proporciones adecuadas según edad, sexo y actividad física",
+          "No comer nada que contenga grasas",
+          "Hacer solo una comida muy abundante al día"
+        ],
+        correct: 1,
+        exp: "Una dieta equilibrada cubre tanto el gasto energético (calorías) como las necesidades plásticas y reguladoras de cada persona."
+      },
+      {
+        cat: 2,
+        q: "¿Qué vitamina solo se encuentra de forma natural en alimentos de origen animal y deben suplementar las personas con dieta vegana estricta?",
+        options: ["Vitamina C", "Vitamina B12", "Vitamina A (betacaroteno)", "Vitamina E"],
+        correct: 1,
+        exp: "La vitamina B12 (cobalamina), esencial para el sistema nervioso y la formación de glóbulos rojos, no está presente de forma activa en vegetales."
+      },
+
+      // Categoría 3: Digestión y Metabolismo
+      {
+        cat: 3,
+        q: "¿Qué es la Tasa de Metabolismo Basal (TMB)?",
+        options: [
+          "La energía gastada al correr una maratón",
+          "La energía mínima que necesita el organismo en reposo absoluto y ayuno para mantener sus funciones vitales",
+          "La cantidad de grasa acumulada en el abdomen",
+          "La temperatura corporal tras hacer deporte"
+        ],
+        correct: 1,
+        exp: "El metabolismo basal mantiene el latido cardíaco, la respiración, la temperatura corporal y la actividad cerebral mientras estamos en reposo."
+      },
+      {
+        cat: 3,
+        q: "¿Dónde ocurre la mayor parte de la absorción de nutrientes hacia la sangre en el aparato digestivo?",
+        options: ["En el estómago", "En el intestino delgado (vellosidades intestinales)", "En el esófago", "En el intestino grueso"],
+        correct: 1,
+        exp: "Las vellosidades y microvellosidades del intestino delgado multiplican la superficie de absorción para pasar nutrientes a la sangre."
+      },
+      {
+        cat: 3,
+        q: "¿Qué molécula actúa como 'moneda energética' directa dentro de las células tras la respiración celular de la glucosa?",
+        options: ["ADN", "ATP (Adenosín Trifosfato)", "Celulosa", "Hemoglobina"],
+        correct: 1,
+        exp: "En las mitocondrias, la oxidación de nutrientes permite sintetizar ATP, que almacena y libera energía química cuando la célula la necesita."
+      },
+      {
+        cat: 3,
+        q: "¿Qué factor hace que la Tasa de Metabolismo Basal sea generalmente mayor en un adolescente de 15 años que en un anciano de 80?",
+        options: [
+          "El crecimiento activo y mayor masa muscular",
+          "Que los adolescentes duermen menos horas",
+          "Que los ancianos tienen más huesos",
+          "No existe ninguna diferencia"
+        ],
+        correct: 0,
+        exp: "Durante la adolescencia el cuerpo está construyendo tejidos (crecimiento) y tiene mayor masa magra, lo que eleva el gasto energético basal."
+      },
+      {
+        cat: 3,
+        q: "¿Cuál es la función de la bilis producida por el hígado durante la digestión?",
+        options: [
+          "Digerir las proteínas en el estómago",
+          "Emulsionar las grasas en pequeñas gotas para facilitar la acción de las lipasas",
+          "Absorber el agua en el colon",
+          "Producir insulina"
+        ],
+        correct: 1,
+        exp: "La bilis (almacenada en la vesícula biliar) no contiene enzimas, pero dispersa los lípidos en gotitas microscópicas para su digestión."
+      },
+
+      // Categoría 4: Etiquetado y Aditivos
+      {
+        cat: 4,
+        q: "En la lista de ingredientes de un alimento envasado, ¿en qué orden aparecen los componentes?",
+        options: [
+          "Por orden alfabético",
+          "De mayor a menor peso en el momento de su fabricación",
+          "De menor a mayor precio",
+          "Primero los aditivos y al final el ingrediente principal"
+        ],
+        correct: 1,
+        exp: "Por normativa europea, el primer ingrediente de la lista es siempre el que está en mayor proporción en el producto."
+      },
+      {
+        cat: 4,
+        q: "¿Qué diferencia hay entre 'Fecha de caducidad' y 'Fecha de consumo preferente'?",
+        options: [
+          "Son exactamente lo mismo",
+          "La de caducidad indica riesgo sanitario si se supera; la de consumo preferente indica pérdida de calidad pero sigue siendo seguro",
+          "La de consumo preferente solo se usa en medicamentos",
+          "La de caducidad solo se aplica a latas de conserva"
+        ],
+        correct: 1,
+        exp: "Nunca debe consumirse un alimento pasada su fecha de caducidad (carnes, pescados frescos). Tras el consumo preferente puede haber perdido aroma pero no es peligroso."
+      },
+      {
+        cat: 4,
+        q: "¿Qué indican los códigos que empiezan por la letra 'E' seguidos de tres cifras (ej. E-300) en una etiqueta?",
+        options: [
+          "Que el alimento es ecológico",
+          "Aditivos alimentarios autorizados y evaluados por la Unión Europea",
+          "Que contiene ingredientes transgénicos",
+          "El país donde se envasó el producto"
+        ],
+        correct: 1,
+        exp: "La 'E' significa Europa. Por ejemplo, E-300 es ácido ascórbico (vitamina C) usado como antioxidante natural."
+      },
+      {
+        cat: 4,
+        q: "¿Qué método de conservación elimina microorganismos patógenos aplicando calor suave (70-80 °C) sin alterar apenas las propiedades de la leche?",
+        options: ["Congelación", "Pasteurización", "Salazón", "Ahumado"],
+        correct: 1,
+        exp: "La pasteurización destruye gérmenes patógenos manteniendo el sabor y valor nutritivo, aunque requiere refrigeración posterior."
+      },
+      {
+        cat: 4,
+        q: "¿Cómo deben aparecer los alérgenos (gluten, lactosa, frutos de cáscara, huevo...) en la lista de ingredientes?",
+        options: [
+          "Ocultos al final del envase",
+          "Destacados tipográficamente (en negrita, mayúsculas o color distinto)",
+          "Solo si el cliente lo pide por teléfono",
+          "No es obligatorio indicarlos"
+        ],
+        correct: 1,
+        exp: "La legislación obliga a resaltar los 14 alérgenos principales para proteger la salud de personas con alergias o intolerancias alimentarias."
+      },
+
+      // Categoría 5: Salud y Trastornos
+      {
+        cat: 5,
+        q: "¿Qué diferencia existe entre una alergia alimentaria y una intolerancia (como la intolerancia a la lactosa)?",
+        options: [
+          "En la alergia interviene el sistema inmunitario; en la intolerancia falla la digestión/metabolismo sin respuesta inmune",
+          "La intolerancia siempre es mortal y la alergia nunca",
+          "La alergia solo la causan las frutas",
+          "No hay ninguna diferencia médica"
+        ],
+        correct: 0,
+        exp: "En la intolerancia a la lactosa falta la enzima lactasa. En una alergia (ej. al cacahuete) el sistema inmune reacciona de forma exagerada."
+      },
+      {
+        cat: 5,
+        q: "¿Qué enfermedad crónica autoinmune obliga a eliminar por completo el gluten (trigo, cebada, centeno) de la dieta?",
+        options: ["Diabetes tipo 1", "Enfermedad celíaca (celiaquía)", "Escorbuto", "Anemia ferropénica"],
+        correct: 1,
+        exp: "En las personas celíacas, el gluten provoca una reacción inmunitaria que daña las vellosidades del intestino delgado e impide absorber nutrientes."
+      },
+      {
+        cat: 5,
+        q: "¿Qué trastorno de la conducta alimentaria (TCA) se caracteriza por distorsión de la imagen corporal, miedo intenso a ganar peso y restricción extrema?",
+        options: ["Anorexia nerviosa", "Hipertensión arterial", "Gastritis", "Caries dental"],
+        correct: 0,
+        exp: "La anorexia nerviosa es un trastorno mental grave que conlleva desnutrición severa y requiere atención médica y psicológica especializada."
+      },
+      {
+        cat: 5,
+        q: "¿Qué caracteriza a la bulimia nerviosa?",
+        options: [
+          "Comer únicamente verduras crudas",
+          "Episodios recurrentes de atracones seguidos de conductas compensatorias (vómitos autoprovocados, laxantes o ejercicio excesivo)",
+          "Falta de apetito por una infección",
+          "Alergia a las proteínas de la leche"
+        ],
+        correct: 1,
+        exp: "La bulimia cursa con sensación de pérdida de control durante los atracones y sentimientos de culpa que llevan a purgas peligrosas."
+      },
+      {
+        cat: 5,
+        q: "¿Cuál es la causa principal del aumento de la obesidad infantil y juvenil en los países desarrollados?",
+        options: [
+          "Beber demasiada agua durante las comidas",
+          "Desequilibrio energético por exceso de alimentos ultraprocesados/calóricos combinado con sedentarismo",
+          "Comer demasiadas legumbres y pescado",
+          "Dormir 8 horas diarias"
+        ],
+        correct: 1,
+        exp: "La obesidad está asociada a dietas hipercalóricas pobres en nutrientes y falta de actividad física diaria."
+      }
+    ];
+
+    // =========================================================================
+    // 2. ESTADO Y SONIDO (WEB AUDIO API)
+    // =========================================================================
+    let gameMode = 'solo';
+    let soundEnabled = true;
+    let isSpinning = false;
+    let currentRotation = 0;
+    let activeTeam = 1;
+
+    let soloStats = { score: 0, streak: 0, lives: 3, answered: 0, correct: 0 };
+    let teamStats = { 1: 0, 2: 0 };
+    let usedQuestionIndices = new Set();
+    let currentQuestionObj = null;
+
+    let audioCtx = null;
+
+    function playTone(freq, type, duration, vol) {
+      if (!soundEnabled) return;
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) audioCtx = new AudioContextClass();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type || 'sine';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(vol || 0.1, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function playTickSound() {
+      playTone(520, 'triangle', 0.04, 0.08);
+    }
+
+    function playSuccessSound() {
+      playTone(523.25, 'sine', 0.12, 0.14);
+      setTimeout(() => playTone(659.25, 'sine', 0.12, 0.14), 90);
+      setTimeout(() => playTone(783.99, 'sine', 0.24, 0.16), 180);
+    }
+
+    function playErrorSound() {
+      playTone(230, 'sawtooth', 0.16, 0.1);
+      setTimeout(() => playTone(180, 'sawtooth', 0.25, 0.1), 130);
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('btnSound').textContent = soundEnabled ? '🔊' : '🔇';
+    }
+
+    // =========================================================================
+    // 3. DIBUJO DE LA RULETA EN CANVAS
+    // =========================================================================
+    const canvas = document.getElementById('wheelCanvas');
+    const ctx = canvas.getContext('2d');
+
+    function drawWheel() {
+      const numSectors = categories.length;
+      const arc = (2 * Math.PI) / numSectors;
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const radius = canvas.width / 2 - 8;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      for (let i = 0; i < numSectors; i++) {
+        const startAngle = currentRotation + i * arc;
+        const cat = categories[i];
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, radius, startAngle, startAngle + arc);
+        ctx.closePath();
+        ctx.fillStyle = cat.color;
+        ctx.fill();
+
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(startAngle + arc / 2);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#ffffff';
+
+        ctx.font = '30px sans-serif';
+        ctx.fillText(cat.icon, radius - 24, 10);
+
+        ctx.font = 'bold 17px system-ui, sans-serif';
+        ctx.fillText(cat.shortName.toUpperCase(), radius - 64, 6);
+        ctx.restore();
+      }
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, 2 * Math.PI);
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+      ctx.stroke();
+    }
+
+    // =========================================================================
+    // 4. ANIMACIÓN DE GIRO
+    // =========================================================================
+    function getSectorAtPointer(rotationRad) {
+      const numSectors = categories.length;
+      const arc = (2 * Math.PI) / numSectors;
+      const normalized = ((1.5 * Math.PI - rotationRad) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
+      return Math.floor(normalized / arc) % numSectors;
+    }
+
+    function spinWheel() {
+      if (isSpinning) return;
+      if (gameMode === 'solo' && soloStats.lives <= 0) {
+        resetGame();
+      }
+
+      isSpinning = true;
+      document.getElementById('spinBtn').disabled = true;
+      document.getElementById('statusHint').innerHTML = 'Girando la ruleta nutricional... 🎡';
+
+      const extraSpins = (5 + Math.floor(Math.random() * 3)) * 2 * Math.PI;
+      const randomAngle = Math.random() * 2 * Math.PI;
+      const totalDelta = extraSpins + randomAngle;
+      const startRotation = currentRotation;
+      const duration = 3600 + Math.random() * 700;
+      const startTime = performance.now();
+
+      let lastSector = -1;
+
+      function step(now) {
+        const elapsed = now - startTime;
+        const t = Math.min(elapsed / duration, 1);
+        const ease = 1 - Math.pow(1 - t, 4);
+
+        currentRotation = startRotation + totalDelta * ease;
+        drawWheel();
+
+        const currentSector = getSectorAtPointer(currentRotation);
+        if (currentSector !== lastSector) {
+          lastSector = currentSector;
+          playTickSound();
+          const ptr = document.getElementById('wheelPointer');
+          ptr.classList.remove('pointer-bounce');
+          void ptr.offsetWidth;
+          ptr.classList.add('pointer-bounce');
+        }
+
+        if (t < 1) {
+          requestAnimationFrame(step);
+        } else {
+          isSpinning = false;
+          document.getElementById('spinBtn').disabled = false;
+          const chosenCat = categories[currentSector];
+          document.getElementById('statusHint').innerHTML =
+            `¡Ha salido <strong style="color:${chosenCat.color}">${chosenCat.icon} ${chosenCat.name}</strong>!`;
+          setTimeout(() => openQuestionForCategory(chosenCat), 400);
+        }
+      }
+
+      requestAnimationFrame(step);
+    }
+
+    document.addEventListener('keydown', (e) => {
+      const qHidden = document.getElementById('questionModal').classList.contains('hidden');
+      const eHidden = document.getElementById('editorModal').classList.contains('hidden');
+      const endHidden = document.getElementById('endModal').classList.contains('hidden');
+      if (e.code === 'Space' && !isSpinning && qHidden && eHidden && endHidden) {
+        e.preventDefault();
+        spinWheel();
+      }
+    });
+
+    // =========================================================================
+    // 5. PREGUNTAS Y RESPUESTAS
+    // =========================================================================
+    function openQuestionForCategory(category) {
+      let available = questionBank
+        .map((q, idx) => ({ ...q, originalIdx: idx }))
+        .filter(q => q.cat === category.id && !usedQuestionIndices.has(q.originalIdx));
+
+      if (available.length === 0) {
+        available = questionBank
+          .map((q, idx) => ({ ...q, originalIdx: idx }))
+          .filter(q => q.cat === category.id);
+      }
+
+      const chosen = available[Math.floor(Math.random() * available.length)];
+      currentQuestionObj = chosen;
+      usedQuestionIndices.add(chosen.originalIdx);
+
+      document.getElementById('modalHeader').style.backgroundColor = category.color;
+      document.getElementById('modalIcon').textContent = category.icon;
+      document.getElementById('modalCategoryTitle').textContent = category.name;
+
+      const pts = gameMode === 'solo' ? (100 + soloStats.streak * 20) : 100;
+      document.getElementById('modalPointsBadge').textContent = `+${pts} pts`;
+      document.getElementById('modalQuestionText').textContent = chosen.q;
+
+      const optionsDiv = document.getElementById('modalOptions');
+      optionsDiv.innerHTML = '';
+      const letters = ['A', 'B', 'C', 'D'];
+
+      chosen.options.forEach((text, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.innerHTML = `<span class="option-letter">${letters[i]}</span><span>${text}</span>`;
+        btn.onclick = () => checkAnswer(i, btn);
+        optionsDiv.appendChild(btn);
+      });
+
+      document.getElementById('modalFeedback').classList.add('hidden');
+      document.getElementById('modalContinueBtn').classList.add('hidden');
+      document.getElementById('questionModal').classList.remove('hidden');
+    }
+
+    function checkAnswer(selectedIndex, btnClicked) {
+      const allBtns = document.getElementById('modalOptions').querySelectorAll('button');
+      allBtns.forEach(b => b.disabled = true);
+
+      const isRight = selectedIndex === currentQuestionObj.correct;
+      allBtns[currentQuestionObj.correct].classList.add('correct');
+
+      const fbBox = document.getElementById('modalFeedback');
+      const fbTitle = document.getElementById('feedbackTitle');
+      const fbExp = document.getElementById('feedbackExplanation');
+
+      if (isRight) {
+        playSuccessSound();
+        fbBox.className = 'feedback-box feedback-ok';
+        fbTitle.textContent = '✅ ¡Respuesta Correcta!';
+
+        if (gameMode === 'solo') {
+          soloStats.score += 100 + soloStats.streak * 20;
+          soloStats.streak += 1;
+          soloStats.correct += 1;
+          soloStats.answered += 1;
+        } else {
+          teamStats[activeTeam] += 100;
+          setActiveTeam(activeTeam === 1 ? 2 : 1);
+        }
+      } else {
+        playErrorSound();
+        btnClicked.classList.add('wrong');
+        fbBox.className = 'feedback-box feedback-err';
+        fbTitle.textContent = '❌ ¡Incorrecto! Repasa este concepto:';
+
+        if (gameMode === 'solo') {
+          soloStats.streak = 0;
+          soloStats.lives = Math.max(0, soloStats.lives - 1);
+          soloStats.answered += 1;
+        } else {
+          setActiveTeam(activeTeam === 1 ? 2 : 1);
+        }
+      }
+
+      fbExp.textContent = currentQuestionObj.exp;
+      fbBox.classList.remove('hidden');
+      document.getElementById('modalContinueBtn').classList.remove('hidden');
+      updateUI();
+    }
+
+    function closeQuestionModal() {
+      document.getElementById('questionModal').classList.add('hidden');
+
+      if (gameMode === 'solo' && soloStats.lives <= 0) {
+        showEndModal('💔 ¡Te has quedado sin vidas!', 'Repasa los bloques de 3º ESO e inténtalo de nuevo.', `${soloStats.score} pts`);
+      } else if (usedQuestionIndices.size >= questionBank.length) {
+        const res = gameMode === 'solo'
+          ? `${soloStats.score} pts`
+          : `${document.getElementById('team1Name').value}: ${teamStats[1]} | ${document.getElementById('team2Name').value}: ${teamStats[2]}`;
+        showEndModal('🎓 ¡Temario Completado!', 'Has respondido a todas las preguntas del banco de 3º ESO.', res);
+      }
+    }
+
+    function showEndModal(title, sub, scoreText) {
+      document.getElementById('endTitle').textContent = title;
+      document.getElementById('endSubtitle').textContent = sub;
+      document.getElementById('endFinalScore').textContent = scoreText;
+      document.getElementById('endModal').classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // 6. MARCADORES, MODOS Y LEYENDA
+    // =========================================================================
+    function setGameMode(mode) {
+      gameMode = mode;
+      const bSolo = document.getElementById('btnModeSolo');
+      const bTeams = document.getElementById('btnModeTeams');
+      const pSolo = document.getElementById('panelSolo');
+      const pTeams = document.getElementById('panelTeams');
+
+      if (mode === 'solo') {
+        bSolo.className = 'mode-btn active';
+        bTeams.className = 'mode-btn';
+        pSolo.classList.remove('hidden');
+        pTeams.classList.add('hidden');
+      } else {
+        bTeams.className = 'mode-btn active-blue';
+        bSolo.className = 'mode-btn';
+        pTeams.classList.remove('hidden');
+        pSolo.classList.add('hidden');
+      }
+      updateUI();
+    }
+
+    function setActiveTeam(num) {
+      activeTeam = num;
+      const c1 = document.getElementById('team1Card');
+      const c2 = document.getElementById('team2Card');
+      const b1 = document.getElementById('team1Badge');
+      const b2 = document.getElementById('team2Badge');
+
+      if (num === 1) {
+        c1.className = 'team-card active-1';
+        c2.className = 'team-card';
+        b1.classList.remove('hidden');
+        b2.classList.add('hidden');
+      } else {
+        c2.className = 'team-card active-2';
+        c1.className = 'team-card';
+        b2.classList.remove('hidden');
+        b1.classList.add('hidden');
+      }
+    }
+
+    function updateUI() {
+      document.getElementById('soloScore').textContent = soloStats.score;
+      document.getElementById('soloStreak').textContent = `${soloStats.streak} 🔥`;
+      document.getElementById('soloLives').textContent = soloStats.lives > 0 ? '❤️'.repeat(soloStats.lives) : '💀';
+      document.getElementById('questionsCount').textContent = `${usedQuestionIndices.size} / ${questionBank.length}`;
+
+      const pct = soloStats.answered > 0 ? Math.round((soloStats.correct / soloStats.answered) * 100) : 0;
+      document.getElementById('accuracyBadge').textContent = `Acierto: ${pct}%`;
+
+      document.getElementById('team1Score').textContent = teamStats[1];
+      document.getElementById('team2Score').textContent = teamStats[2];
+    }
+
+    function resetGame() {
+      soloStats = { score: 0, streak: 0, lives: 3, answered: 0, correct: 0 };
+      teamStats = { 1: 0, 2: 0 };
+      usedQuestionIndices.clear();
+      setActiveTeam(1);
+      updateUI();
+      document.getElementById('statusHint').innerHTML =
+        'Partida reiniciada. Pulsa <strong style="color:#059669">GIRAR</strong> para empezar.';
+    }
+
+    function renderLegend() {
+      const box = document.getElementById('categoryLegend');
+      box.innerHTML = '';
+      categories.forEach(cat => {
+        const count = questionBank.filter(q => q.cat === cat.id).length;
+        const item = document.createElement('div');
+        item.className = 'legend-item';
+        item.innerHTML = `
+          <div class="legend-left">
+            <span class="dot" style="background:${cat.color}"></span>
+            <span>${cat.icon} ${cat.name}</span>
+          </div>
+          <span style="color:#94a3b8; font-weight:700">${count} preg.</span>
+        `;
+        box.appendChild(item);
+      });
+    }
+
+    // =========================================================================
+    // 7. EDITOR Y DESCARGA LIMPIA
+    // =========================================================================
+    function openEditorModal() {
+      const sel = document.getElementById('newQCategory');
+      sel.innerHTML = categories.map(c => `<option value="${c.id}">${c.icon} ${c.name}</option>`).join('');
+
+      const list = document.getElementById('sectorsEditorList');
+      list.innerHTML = '';
+      categories.forEach((cat, i) => {
+        const row = document.createElement('div');
+        row.style.cssText = 'display:flex; gap:8px; align-items:center;';
+        row.innerHTML = `
+          <input type="color" value="${cat.color}" onchange="editCat(${i}, 'color', this.value)" style="width:36px; height:34px; border:none; background:none; cursor:pointer" />
+          <input type="text" class="input-field" value="${cat.name}" onchange="editCat(${i}, 'name', this.value)" />
+        `;
+        list.appendChild(row);
+      });
+
+      document.getElementById('editorModal').classList.remove('hidden');
+    }
+
+    function closeEditorModal() {
+      document.getElementById('editorModal').classList.add('hidden');
+    }
+
+    function editCat(idx, prop, val) {
+      categories[idx][prop] = val;
+      if (prop === 'name') categories[idx].shortName = val.slice(0, 12);
+      drawWheel();
+      renderLegend();
+    }
+
+    function addCustomQuestion() {
+      const cat = parseInt(document.getElementById('newQCategory').value, 10);
+      const correct = parseInt(document.getElementById('newQCorrect').value, 10);
+      const q = document.getElementById('newQText').value.trim();
+      const opts = [
+        document.getElementById('newQOpt0').value.trim(),
+        document.getElementById('newQOpt1').value.trim(),
+        document.getElementById('newQOpt2').value.trim(),
+        document.getElementById('newQOpt3').value.trim()
+      ];
+      const exp = document.getElementById('newQExp').value.trim() || 'Pregunta personalizada de 3º ESO.';
+
+      if (!q || opts.some(o => !o)) {
+        alert('Rellena el enunciado y las 4 opciones de respuesta.');
+        return;
+      }
+
+      questionBank.push({ cat, q, options: opts, correct, exp });
+      document.getElementById('newQText').value = '';
+      ['newQOpt0', 'newQOpt1', 'newQOpt2', 'newQOpt3', 'newQExp'].forEach(id => document.getElementById(id).value = '');
+      renderLegend();
+      updateUI();
+      alert('✅ ¡Pregunta añadida!');
+    }
+
+    function downloadCleanHTML() {
+      const source = '<!DOCTYPE html>\n<html lang="es">\n' + document.documentElement.innerHTML + '\n</html>';
+      const blob = new Blob([source], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'index.html';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    // Arranque inicial
+    drawWheel();
+    renderLegend();
+    updateUI();
+  </script>
+</body>
+</html>
